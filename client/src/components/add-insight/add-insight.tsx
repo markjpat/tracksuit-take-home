@@ -15,11 +15,16 @@ export const AddInsight = ({ onInsightCreated, ...modalProps }: AddInsightProps)
   const addInsight = async (e: FormEvent) => {
     e.preventDefault();
 
-    await fetch("/api/insights", {
+    const res = await fetch("/api/insights", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ brand, text }),
     });
+
+    if (!res.ok) {
+      console.error("Failed to create insight:", res.status);
+      return;
+    }
 
     setText("");
     modalProps.onClose();

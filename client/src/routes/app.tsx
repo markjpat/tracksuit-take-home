@@ -9,7 +9,10 @@ export const App = () => {
 
   const fetchInsights = useCallback(() => {
     fetch("/api/insights")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to fetch insights: ${res.status}`);
+        return res.json();
+      })
       .then((data) =>
         setInsights(
           data.map((item: Record<string, unknown>) => ({
@@ -19,7 +22,8 @@ export const App = () => {
             text: item.text as string,
           })),
         )
-      );
+      )
+      .catch((err) => console.error(err));
   }, []);
 
   useEffect(() => {

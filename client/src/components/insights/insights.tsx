@@ -11,7 +11,11 @@ type InsightsProps = {
 
 export const Insights = ({ insights, className, onInsightDeleted }: InsightsProps) => {
   const deleteInsight = async (id: number) => {
-    await fetch(`/api/insights/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/insights/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      console.error("Failed to delete insight:", res.status);
+      return;
+    }
     onInsightDeleted?.();
   };
 
@@ -26,7 +30,7 @@ export const Insights = ({ insights, className, onInsightDeleted }: InsightsProp
                 <div className={styles["insight-meta"]}>
                   <span>{brandId}</span>
                   <div className={styles["insight-meta-details"]}>
-                    <span>{date.toLocaleDateString()}</span>
+                    <span>{date.toLocaleString()}</span>
                     <Trash2Icon
                       className={styles["insight-delete"]}
                       onClick={() => deleteInsight(id)}

@@ -8,6 +8,7 @@ import lookupInsight from "./operations/lookup-insight.ts";
 import createInsight from "./operations/create-insight.ts";
 import deleteInsight from "./operations/delete-insight.ts";
 import { createTable } from "./tables/insights.ts";
+import { CreateInsightInput, InsightId } from "./models/insight.ts";
 
 console.log("Loading configuration");
 
@@ -41,22 +42,44 @@ router.get("/insights", (ctx) => {
 
 router.get("/insights/:id", (ctx) => {
   const params = ctx.params as Record<string, any>;
-  const result = lookupInsight({ db, id: params.id });
+  const parsed = InsightId.safeParse(params.id);
+  if (!parsed.success) {
+    ctx.response.body = { error: "Invalid id" };
+    ctx.response.status = 400;
+    return;
+  }
+  const result = lookupInsight({ db, id: parsed.data });
+  if (!result) {
+    ctx.response.body = { error: "Insight not found" };
+    ctx.response.status = 404;
+    return;
+  }
   ctx.response.body = result;
   ctx.response.status = 200;
 });
 
 router.post("/insights", async (ctx) => {
   const body = await ctx.request.body.json();
-  const result = createInsight({ db, brand: body.brand, text: body.text });
+  const parsed = CreateInsightInput.safeParse(body);
+  if (!parsed.success) {
+    ctx.response.body = { error: parsed.error.issues };
+    ctx.response.status = 400;
+    return;
+  }
+  const result = createInsight({ db, ...parsed.data });
   ctx.response.body = result;
   ctx.response.status = 201;
 });
 
 router.delete("/insights/:id", (ctx) => {
   const params = ctx.params as Record<string, any>;
-  const id = Number(params.id);
-  const deleted = deleteInsight({ db, id });
+  const parsed = InsightId.safeParse(params.id);
+  if (!parsed.success) {
+    ctx.response.body = { error: "Invalid id" };
+    ctx.response.status = 400;
+    return;
+  }
+  const deleted = deleteInsight({ db, id: parsed.data });
   if (deleted) {
     ctx.response.body = { success: true };
     ctx.response.status = 200;

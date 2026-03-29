@@ -8,3 +8,12 @@ export const Insight = z.object({
 });
 
 export type Insight = z.infer<typeof Insight>;
+
+export const CreateInsightInput = z.object({
+  brand: z.number().int().min(0),
+  text: z.string().trim(),
+});
+
+export type CreateInsightInput = z.infer<typeof CreateInsightInput>;
+
+export const InsightId = z.coerce.number().int().min(0);
