@@ -27,7 +27,7 @@ export const withDB = <R>(fn: (fixture: Fixture) => R): R => {
       },
       insert(insights) {
         for (const item of insights) {
-          db.exec(insightsTable.insertStatement(item));
+          db.exec(insightsTable.insertStatement, ...insightsTable.insertParams(item));
         }
       },
     },

@@ -6,10 +6,14 @@ import type { Insight } from "../../schemas/insight.ts";
 type InsightsProps = {
   insights: Insight[];
   className?: string;
+  onInsightDeleted?: () => void;
 };
 
-export const Insights = ({ insights, className }: InsightsProps) => {
-  const deleteInsight = () => undefined;
+export const Insights = ({ insights, className, onInsightDeleted }: InsightsProps) => {
+  const deleteInsight = async (id: number) => {
+    await fetch(`/api/insights/${id}`, { method: "DELETE" });
+    onInsightDeleted?.();
+  };
 
   return (
     <div className={cx(className)}>
@@ -22,10 +26,10 @@ export const Insights = ({ insights, className }: InsightsProps) => {
                 <div className={styles["insight-meta"]}>
                   <span>{brandId}</span>
                   <div className={styles["insight-meta-details"]}>
-                    <span>{date.toString()}</span>
+                    <span>{date.toLocaleDateString()}</span>
                     <Trash2Icon
                       className={styles["insight-delete"]}
-                      onClick={deleteInsight}
+                      onClick={() => deleteInsight(id)}
                     />
                   </div>
                 </div>

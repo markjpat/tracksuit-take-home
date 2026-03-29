@@ -1,5 +1,5 @@
 export const createTable = `
-  CREATE TABLE insights (
+  CREATE TABLE IF NOT EXISTS insights (
     id INTEGER PRIMARY KEY ASC NOT NULL,
     brand INTEGER NOT NULL,
     createdAt TEXT NOT NULL,
@@ -20,5 +20,11 @@ export type Insert = {
   text: string;
 };
 
-export const insertStatement = (item: Insert) =>
-  `INSERT INTO insights (brand, createdAt, text) VALUES (${item.brand}, '${item.createdAt}', '${item.text}')`;
+export const insertStatement =
+  `INSERT INTO insights (brand, createdAt, text) VALUES (?, ?, ?)`;
+
+export const insertParams = (item: Insert): [number, string, string] => [
+  item.brand,
+  item.createdAt,
+  item.text,
+];

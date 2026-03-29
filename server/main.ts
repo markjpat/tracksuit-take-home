@@ -5,6 +5,9 @@ import * as path from "@std/path";
 import { Port } from "../lib/utils/index.ts";
 import listInsights from "./operations/list-insights.ts";
 import lookupInsight from "./operations/lookup-insight.ts";
+import createInsight from "./operations/create-insight.ts";
+import deleteInsight from "./operations/delete-insight.ts";
+import { createTable } from "./tables/insights.ts";
 
 console.log("Loading configuration");
 
@@ -19,6 +22,8 @@ console.log(`Opening SQLite database at ${dbFilePath}`);
 await Deno.mkdir(path.dirname(dbFilePath), { recursive: true });
 const db = new Database(dbFilePath);
 
+db.exec(createTable);
+
 console.log("Initialising server");
 
 const router = new oak.Router();
@@ -31,7 +36,7 @@ router.get("/_health", (ctx) => {
 router.get("/insights", (ctx) => {
   const result = listInsights({ db });
   ctx.response.body = result;
-  ctx.response.body = 200;
+  ctx.response.status = 200;
 });
 
 router.get("/insights/:id", (ctx) => {
@@ -41,12 +46,24 @@ router.get("/insights/:id", (ctx) => {
   ctx.response.status = 200;
 });
 
-router.get("/insights/create", (ctx) => {
-  // TODO
+router.post("/insights", async (ctx) => {
+  const body = await ctx.request.body.json();
+  const result = createInsight({ db, brand: body.brand, text: body.text });
+  ctx.response.body = result;
+  ctx.response.status = 201;
 });
 
-router.get("/insights/delete", (ctx) => {
-  // TODO
+router.delete("/insights/:id", (ctx) => {
+  const params = ctx.params as Record<string, any>;
+  const id = Number(params.id);
+  const deleted = deleteInsight({ db, id });
+  if (deleted) {
+    ctx.response.body = { success: true };
+    ctx.response.status = 200;
+  } else {
+    ctx.response.body = { error: "Insight not found" };
+    ctx.response.status = 404;
+  }
 });
 
 const app = new oak.Application();
